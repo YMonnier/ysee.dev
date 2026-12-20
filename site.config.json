@@ -1,0 +1,17 @@
+{
+  "lang": "fr",
+  "url": "https://ysee.dev",
+  "title": "Ysée Monnier",
+  "description": "Développement mobile Android/iOS, projets perso, randonnée et photo. Chaque article est une conversation.",
+  "author": "Ysée Monnier",
+  "avatar": "/avatar.jpg",
+  "greeting": "Bonjour, ici Ysée.",
+  "intro": "Développement mobile Android/iOS, projets perso, randonnée et photo. Choisis une conversation ou cherche un sujet.",
+  "composerPlaceholder": "Cherche un article…",
+  "aiNote": "Articles rédigés avec l'aide d'une IA, relus par Ysée.",
+  "links": [
+    { "label": "GitHub", "url": "https://github.com/YMonnier" },
+    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/yseemonnier" },
+    { "label": "Instagram", "url": "https://www.instagram.com/yseemonnier" }
+  ]
+}
