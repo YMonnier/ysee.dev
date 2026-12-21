@@ -21,13 +21,13 @@ if (fs.existsSync(file)) {
 
 fs.writeFileSync(file, `---
 title: ${title}
-prompt: La question que le lecteur pose ?
-summary: Une phrase pour la page d'accueil, le partage et le flux RSS.
+prompt: What question does the reader ask?
+summary: One sentence for the home page, sharing and the RSS feed.
 date: ${date}
 tags: []
 draft: true
 ---
 
-La réponse, en Markdown.
+The answer, in Markdown.
 `);
 console.log(`Created ${path.relative(process.cwd(), file)} (draft: visible with npm run dev only)`);

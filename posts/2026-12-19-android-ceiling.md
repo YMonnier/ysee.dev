@@ -1,26 +1,26 @@
 ---
 title: android-ceiling
-prompt: Pourquoi as-tu créé android-ceiling ?
-summary: Une base ouverte des appareils Android avec leur version maximale, pour savoir qui reste bloqué quand on monte le minSdk.
+prompt: Why did you build android-ceiling?
+summary: An open database of Android devices and their latest supported version, to know who gets stuck when you raise minSdk.
 date: 2026-12-19
 tags: [android, open source]
 ---
 
-Parce qu'avant de monter le `minSdk` d'une app, la question n'est pas seulement « combien d'utilisateurs sont sur Android 11 ? ». C'est surtout : **combien peuvent mettre à jour**, et combien sont bloqués parce que le fabricant a arrêté de suivre leur téléphone.
+Because before raising an app's `minSdk`, the question isn't just "how many users are on Android 11?". It's mostly: **how many of them can update**, and how many are stuck because the manufacturer stopped supporting their phone.
 
-Les outils d'analytics donnent le modèle (`Build.MODEL`, par exemple `SM-G991B`) et la version d'Android. Il manque le lien entre les deux : la dernière version majeure que l'appareil recevra. C'est ce que j'appelle son **plafond** (*ceiling*).
+Analytics tools give you the model (`Build.MODEL`, for example `SM-G991B`) and the Android version. What's missing is the link between the two: the last major version the device will ever get. That's what I call its **ceiling**.
 
-## Comment c'est organisé
+## How it's organized
 
-Un fichier YAML par appareil, dans `data/devices/<fabricant>/<slug>.yaml` :
+One YAML file per device, in `data/devices/<manufacturer>/<slug>.yaml`:
 
 ```yaml
 manufacturer: Samsung
 name: Galaxy S21
-model_codes: [SM-G991B]   # valeurs de Build.MODEL
+model_codes: [SM-G991B]   # Build.MODEL values
 release_date: 2021-01
-launch_os: 11             # version au lancement
-max_os: 15                # dernière version majeure
+launch_os: 11             # version at launch
+max_os: 15                # last major version
 max_os_status: final      # final | promised | unknown
 sources:
   - url: https://en.wikipedia.org/wiki/Samsung_Galaxy_S21
@@ -28,19 +28,19 @@ sources:
     checked: 2026-12-19
 ```
 
-La règle principale : **chaque valeur a une source**. Si on ne sait pas, on laisse vide, on ne devine jamais.
+The main rule: **every value has a source**. If we don't know, we leave it empty. We never guess.
 
-Le champ `max_os_status` dit à quel point on peut se fier à `max_os` :
+The `max_os_status` field says how much you can trust `max_os`:
 
-| Statut | Signification |
+| Status | Meaning |
 | --- | --- |
-| `final` | Les mises à jour sont terminées. |
-| `promised` | Le fabricant s'y est engagé, mais ne l'a pas encore livrée. |
-| `unknown` | C'est la dernière version connue : l'appareil aura **au moins** celle-ci. |
+| `final` | Updates are over. |
+| `promised` | The manufacturer committed to it but hasn't shipped it yet. |
+| `unknown` | It's the latest version known so far: the device gets **at least** this one. |
 
-## Le rapport d'impact
+## The impact report
 
-On exporte ses utilisateurs par modèle et version (Firebase, Play Console, Mixpanel…) en CSV, puis :
+Export your users per model and version (Firebase, Play Console, Mixpanel…) as CSV, then:
 
 ```sh
 npm run report -- export.csv --drop 11
@@ -56,10 +56,10 @@ Affected (Android <= 11)              127   23.22%
   ⚪ unknown device                      7    1.28%
 ```
 
-Tout tourne en local : les données ne quittent pas la machine. Un appareil en `unknown` n'est jamais compté comme « bloqué », seulement comme « inconnu ».
+Everything runs locally: your data never leaves your machine. A device marked `unknown` is never counted as "stuck", only as "unknown".
 
-## Où le trouver
+## Where to find it
 
-- Le dépôt : [github.com/YMonnier/android-ceiling](https://github.com/YMonnier/android-ceiling). Les contributions sont bienvenues, une PR par appareil suffit.
-- Le site, avec recherche d'appareil et rapport dans le navigateur : [ymonnier.github.io/android-ceiling](https://ymonnier.github.io/android-ceiling/).
-- Les données brutes : `devices.json` et `models.json`, publiés à chaque push sur `main`.
+- The repository: [github.com/YMonnier/android-ceiling](https://github.com/YMonnier/android-ceiling). Contributions are welcome, one PR per device is enough.
+- The website, with device search and an in-browser report: [ymonnier.github.io/android-ceiling](https://ymonnier.github.io/android-ceiling/).
+- The raw data: `devices.json` and `models.json`, published on every push to `main`.

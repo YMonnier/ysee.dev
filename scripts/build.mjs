@@ -131,11 +131,15 @@ const icons = {
   rss: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8"/><circle cx="6" cy="18" r="1"/></svg>',
 };
 
+// The logo: a French hiking trail blaze (GR marking, white over red).
+const blaze = '<span class="blaze" aria-hidden="true"><i></i><i></i></span>';
+const waypoint = (n) => String(n).padStart(2, '0');
+
 function page(ctx, view) {
   const { config, assets, dev } = ctx;
   const { post } = view;
   const title = view.kind === 'post' ? `${post.title} · ${config.title}`
-    : view.kind === 'notFound' ? `Introuvable · ${config.title}` : config.title;
+    : view.kind === 'notFound' ? `Not found · ${config.title}` : config.title;
   const description = view.kind === 'post' ? (post.summary || post.prompt) : config.description;
   const canonical = config.url + (view.kind === 'post' ? post.url : '/');
   const topbarTitle = view.kind === 'post' ? post.title : '';
@@ -153,8 +157,8 @@ ${view.kind === 'notFound' ? '<meta name="robots" content="noindex">' : `<link r
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(canonical)}">
 <meta property="og:image" content="${esc(config.url + config.avatar)}">
-<meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1f1e1d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2efe6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="${esc(config.title)}" href="/feed.xml">
@@ -164,15 +168,16 @@ ${view.kind === 'notFound' ? '<meta name="robots" content="noindex">' : `<link r
 ${dev ? '<script>new EventSource("/__reload").onmessage=()=>location.reload()</script>' : ''}
 </head>
 <body>
-<a class="skip-link" href="#main">Aller au contenu</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="app">
 ${sidebar(ctx, view)}
 <div class="scrim" data-action="close-sidebar"></div>
 <div class="main-wrap">
 <header class="topbar">
-<button class="icon-btn menu-btn" type="button" data-action="open-sidebar" aria-label="Ouvrir le menu" aria-controls="sidebar">${icons.menu}</button>
+<button class="icon-btn menu-btn" type="button" data-action="open-sidebar" aria-label="Open menu" aria-controls="sidebar">${icons.menu}</button>
 <div class="topbar-title" id="topbar-title">${esc(topbarTitle)}</div>
-<button class="icon-btn" type="button" data-action="toggle-theme" aria-label="Changer de thème">${icons.sun}${icons.moon}</button>
+<button class="icon-btn" type="button" data-action="toggle-theme" aria-label="Toggle theme">${icons.sun}${icons.moon}</button>
+<div class="progress" aria-hidden="true"></div>
 </header>
 <main id="main" data-kind="${view.kind}" data-title="${esc(topbarTitle)}">
 ${view.kind === 'home' ? home(ctx) : view.kind === 'post' ? postView(ctx, post) : notFound(ctx)}
@@ -185,24 +190,25 @@ ${view.kind === 'home' ? home(ctx) : view.kind === 'post' ? postView(ctx, post) 
 }
 
 function sidebar({ config, posts }, view) {
-  const items = posts.map((p) => `<a class="conv${view.post?.slug === p.slug ? ' active' : ''}" href="${p.url}"${view.post?.slug === p.slug ? ' aria-current="page"' : ''}>
-<span class="conv-title">${esc(p.title)}</span>${p.draft ? '<span class="badge">brouillon</span>' : ''}
+  const items = posts.map((p, i) => `<a class="conv${view.post?.slug === p.slug ? ' active' : ''}" href="${p.url}"${view.post?.slug === p.slug ? ' aria-current="page"' : ''}>
+<span class="conv-num">${waypoint(posts.length - i)}</span>
+<span class="conv-title">${esc(p.title)}</span>${p.draft ? '<span class="badge">draft</span>' : ''}
 <span class="conv-date">${esc(formatDate(p.date, config.lang, { month: 'short', year: 'numeric' }))}</span>
 </a>`).join('\n');
 
   return `<aside class="sidebar" id="sidebar" aria-label="Conversations">
 <div class="sidebar-head">
-<a class="brand" href="/"><img src="${esc(config.avatar)}" alt="" width="28" height="28"><span>${esc(config.title)}</span></a>
-<button class="icon-btn sidebar-close" type="button" data-action="close-sidebar" aria-label="Fermer le menu">${icons.close}</button>
+<a class="brand" href="/">${blaze}<span>${esc(config.title)}</span></a>
+<button class="icon-btn sidebar-close" type="button" data-action="close-sidebar" aria-label="Close menu">${icons.close}</button>
 </div>
-<a class="new-chat" href="/">${icons.plus}<span>Nouvelle conversation</span></a>
-<div class="sidebar-label">Conversations</div>
+<a class="new-chat" href="/">${icons.plus}<span>New conversation</span></a>
+<div class="sidebar-label">Waypoints <span>${posts.length}</span></div>
 <nav class="conv-list">
 ${items}
 </nav>
 <div class="sidebar-foot">
 ${config.links.map((l) => `<a href="${esc(l.url)}" rel="me noopener" target="_blank">${esc(l.label)}</a>`).join('\n')}
-<a href="/feed.xml" aria-label="Flux RSS">${icons.rss}RSS</a>
+<a href="/feed.xml" aria-label="RSS feed">${icons.rss}RSS</a>
 </div>
 </aside>`;
 }
@@ -213,8 +219,8 @@ function composer(config, { autofocus = false } = {}) {
 <label class="sr-only" for="composer-input">${esc(config.composerPlaceholder)}</label>
 <textarea id="composer-input" name="q" rows="1" placeholder="${esc(config.composerPlaceholder)}" autocomplete="off" aria-controls="composer-results"${autofocus ? ' data-autofocus' : ''}></textarea>
 <div class="composer-row">
-<span class="composer-hint">Entrée pour ouvrir · ↑↓ pour choisir</span>
-<button class="send-btn" type="submit" aria-label="Ouvrir">${icons.send}</button>
+<span class="composer-hint">Enter to open · ↑↓ to choose</span>
+<button class="send-btn" type="submit" aria-label="Open">${icons.send}</button>
 </div>
 </form>`;
 }
@@ -222,8 +228,11 @@ function composer(config, { autofocus = false } = {}) {
 function home({ config, posts }) {
   const suggestions = posts.slice(0, 4).map((p) => `<a class="chip" href="${p.url}">${esc(p.prompt)}</a>`).join('\n');
   return `<section class="home">
-<img class="home-avatar" src="${esc(config.avatar)}" alt="${esc(config.author)}" width="72" height="72">
-<h1 class="greeting"><span class="spark" aria-hidden="true">✻</span> ${esc(config.greeting)}</h1>
+<div class="home-id">
+<img class="home-avatar" src="${esc(config.avatar)}" alt="${esc(config.author)}" width="64" height="64">
+<p class="eyebrow">${esc(config.eyebrow)}</p>
+</div>
+<h1 class="greeting">${esc(config.greeting)}</h1>
 <p class="intro">${esc(config.intro)}</p>
 ${composer(config, { autofocus: true })}
 <div class="suggestions">
@@ -239,13 +248,12 @@ function postView({ config, posts }, post) {
     .filter(Boolean).filter((p, j, arr) => arr.indexOf(p) === j && p !== post).slice(0, 3);
 
   return `<div class="thread">
-<div class="msg msg-user"><p class="bubble">${esc(post.prompt)}</p></div>
+<div class="msg msg-user"><span class="msg-label">You</span><p class="bubble">${esc(post.prompt)}</p></div>
 <article class="msg msg-assistant">
 <header class="msg-head">
-<img src="${esc(config.avatar)}" alt="" width="24" height="24">
+<img src="${esc(config.avatar)}" alt="" width="28" height="28">
 <span class="msg-author">${esc(config.author)}</span>
-<span class="dot">·</span><time datetime="${post.date}">${esc(formatDate(post.date, config.lang))}</time>
-<span class="dot">·</span><span>${post.minutes} min</span>
+<span class="msg-meta">WP ${waypoint(posts.length - i)} · <time datetime="${post.date}">${esc(formatDate(post.date, config.lang))}</time> · ${post.minutes} min</span>
 </header>
 <h1 class="sr-only">${esc(post.title)}</h1>
 <div class="prose">
@@ -253,11 +261,11 @@ ${post.html}
 </div>
 <footer class="msg-actions">
 ${post.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join('')}
-<button class="action-btn" type="button" data-action="copy-link">${icons.link}<span>Copier le lien</span></button>
+<button class="action-btn" type="button" data-action="copy-link">${icons.link}<span>Copy link</span></button>
 </footer>
 </article>
-${others.length ? `<nav class="followups" aria-label="Autres conversations">
-<div class="followups-label">Continuer avec</div>
+${others.length ? `<nav class="followups" aria-label="More conversations">
+<div class="followups-label">Keep reading</div>
 ${others.map((p) => `<a class="chip" href="${p.url}">${esc(p.prompt)}</a>`).join('\n')}
 </nav>` : ''}
 </div>
@@ -269,8 +277,9 @@ ${composer(config)}
 
 function notFound({ config }) {
   return `<section class="home">
-<h1 class="greeting"><span class="spark" aria-hidden="true">✻</span> Conversation introuvable.</h1>
-<p class="intro">Cette page n'existe pas ou plus. Cherche un autre sujet :</p>
+<p class="eyebrow">404 · off trail</p>
+<h1 class="greeting">Conversation not found.</h1>
+<p class="intro">This page does not exist (anymore). Search for another topic:</p>
 ${composer(config, { autofocus: true })}
 </section>`;
 }

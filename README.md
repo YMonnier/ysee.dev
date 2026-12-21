@@ -47,6 +47,7 @@ src/styles.css      thème et mise en page
 src/app.js          thème, navigation sans rechargement, recherche, copier
 scripts/build.mjs   générateur → dist/
 scripts/dev.mjs     serveur local
+scripts/topo.mjs    régénère le fond en courbes de niveau (public/topo.svg) : node scripts/topo.mjs [seed]
 site.config.json    réglages du site
 ```
 

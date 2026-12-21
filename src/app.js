@@ -33,7 +33,7 @@
     else if (action === 'copy-link') {
       const btn = e.target.closest('button');
       await copy(location.href.split('#')[0]);
-      flash(btn.querySelector('span'), 'Lien copié');
+      flash(btn.querySelector('span'), 'Link copied');
     }
   });
 
@@ -46,6 +46,19 @@
     setTimeout(() => { el.textContent = before; }, 1400);
   }
 
+  // ---------------------------------------------------------------- Reading progress
+  function updateProgress() {
+    const article = document.querySelector('.msg-assistant');
+    let pct = 0;
+    if (article) {
+      const { top, height } = article.getBoundingClientRect();
+      pct = Math.min(100, Math.max(0, ((innerHeight * 0.6 - top) / height) * 100));
+    }
+    root.style.setProperty('--progress', `${pct}%`);
+  }
+  addEventListener('scroll', updateProgress, { passive: true });
+  addEventListener('resize', updateProgress);
+
   // ---------------------------------------------------------------- Page enhancements
   function enhance() {
     for (const pre of document.querySelectorAll('.prose pre')) {
@@ -53,10 +66,10 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'copy-code';
-      btn.textContent = 'Copier';
+      btn.textContent = 'Copy';
       btn.addEventListener('click', async () => {
         await copy(pre.querySelector('code')?.innerText ?? pre.innerText);
-        flash(btn, 'Copié');
+        flash(btn, 'Copied');
       });
       pre.appendChild(btn);
     }
@@ -66,6 +79,7 @@
         a.rel = 'noopener';
       }
     }
+    updateProgress();
     const input = document.querySelector('[data-autofocus]');
     if (input && desktop.matches) input.focus({ preventScroll: true });
   }
@@ -168,7 +182,7 @@
     list.innerHTML = results.length
       ? results.map((p, i) => `<li><a href="${p.url}" role="option" aria-selected="${i === 0}">
           <span class="r-title">${esc(p.title)}</span><span class="r-sub">${esc(p.summary || p.prompt)}</span></a></li>`).join('')
-      : '<li class="r-empty">Aucune conversation sur ce sujet… pour l\'instant.</li>';
+      : '<li class="r-empty">No conversation on this topic… yet.</li>';
     list.hidden = false;
   }
 
