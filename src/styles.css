@@ -190,7 +190,31 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 
 .sidebar-label { display: flex; justify-content: space-between; margin: 22px 10px 8px; color: var(--faint); }
 
-.conv-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; margin: 0 -4px; padding: 0 4px 4px; }
+.conv-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; margin: 0 -4px; padding: 0 4px 4px; }
+/* Threads: one collapsible group per topic, posts linked by a dotted line. */
+.topic { margin-bottom: 6px; }
+.topic > summary {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: 10px;
+  list-style: none; cursor: pointer;
+  font: 800 15px/1.2 var(--font-display);
+}
+.topic > summary::-webkit-details-marker { display: none; }
+.topic > summary:hover { background: var(--hover); }
+.topic-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topic-count {
+  min-width: 22px; padding: 1px 7px; border-radius: 999px; text-align: center;
+  background: var(--hover); color: var(--muted); font: 700 11px/1.5 var(--font-ui);
+}
+.chevron { width: 14px; height: 14px; color: var(--faint); transition: transform 0.15s; }
+.topic[open] > summary .chevron { transform: rotate(90deg); }
+.topic-items { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 2px 0 4px 8px; }
+.topic-items::before {
+  content: ""; position: absolute; left: 33px; top: 20px; bottom: 22px;
+  border-left: 2px dotted var(--faint);
+}
+.topic-items .conv-num { position: relative; }
+
 .conv {
   display: flex; align-items: center; gap: 10px;
   padding: 8px 10px; border: 2px solid transparent; border-radius: 12px;

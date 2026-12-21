@@ -25,6 +25,7 @@ crée `posts/AAAA-MM-JJ-mon-nouveau-projet.md` en brouillon :
 title: Mon nouveau projet          # titre (barre latérale, onglet, RSS)
 prompt: C'est quoi ton projet ?    # la question affichée dans la bulle
 summary: Une phrase.               # accueil, recherche, partage
+topic: android-ceiling            # fil (groupe) dans la barre latérale ; "Misc" par défaut
 date: 2026-12-20
 tags: [android, open source]
 draft: true                        # retirer pour publier

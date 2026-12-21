@@ -23,6 +23,7 @@ fs.writeFileSync(file, `---
 title: ${title}
 prompt: What question does the reader ask?
 summary: One sentence for the home page, sharing and the RSS feed.
+topic: Misc
 date: ${date}
 tags: []
 draft: true

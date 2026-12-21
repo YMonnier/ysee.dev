@@ -34,7 +34,7 @@ export async function build({ dev = false } = {}) {
   }
 
   await write('search.json', JSON.stringify(posts.map((p) => ({
-    url: p.url, title: p.title, prompt: p.prompt, summary: p.summary, tags: p.tags, date: p.date,
+    url: p.url, title: p.title, prompt: p.prompt, summary: p.summary, tags: [p.topic, ...p.tags], date: p.date,
   }))));
   await write('feed.xml', feed(ctx));
   await write('sitemap.xml', sitemap(ctx));
@@ -73,6 +73,7 @@ async function loadPosts({ includeDrafts }) {
       prompt: data.prompt || data.title,
       summary: data.summary || '',
       tags: data.tags || [],
+      topic: data.topic || 'Misc',
       date,
       draft: Boolean(data.draft),
       minutes: Math.max(1, Math.round(words / 220)),
@@ -123,6 +124,7 @@ function formatDate(date, lang, opts = { day: 'numeric', month: 'long', year: 'n
 const icons = {
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  chevron: '<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   sun: '<svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   moon: '<svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
@@ -200,12 +202,31 @@ ${view.kind === 'home' ? home(ctx) : view.kind === 'post' ? postView(ctx, post) 
 `;
 }
 
+// Posts grouped by topic; the topic with the most recent post comes first.
+function topics(posts) {
+  const groups = new Map();
+  for (const p of posts) {
+    if (!groups.has(p.topic)) groups.set(p.topic, []);
+    groups.get(p.topic).push(p);
+  }
+  return [...groups].map(([name, items]) => ({ name, items }));
+}
+
+const topicId = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 function sidebar({ config, posts }, view) {
-  const items = posts.map((p, i) => `<a class="conv${view.post?.slug === p.slug ? ' active' : ''}" href="${p.url}"${view.post?.slug === p.slug ? ' aria-current="page"' : ''}>
-<span class="conv-num">${waypoint(posts.length - i)}</span>
+  const conv = (p) => `<a class="conv${view.post?.slug === p.slug ? ' active' : ''}" href="${p.url}"${view.post?.slug === p.slug ? ' aria-current="page"' : ''}>
+<span class="conv-num">${waypoint(posts.length - posts.indexOf(p))}</span>
 <span class="conv-title">${esc(p.title)}</span>${p.draft ? '<span class="badge">draft</span>' : ''}
 <span class="conv-date">${esc(formatDate(p.date, config.lang, { month: 'short', year: 'numeric' }))}</span>
-</a>`).join('\n');
+</a>`;
+  const groups = topics(posts);
+  const items = groups.map((g) => `<details class="topic" data-topic="${topicId(g.name)}" open>
+<summary><span class="topic-name">${esc(g.name)}</span><span class="topic-count">${g.items.length}</span>${icons.chevron}</summary>
+<div class="topic-items">
+${g.items.map(conv).join('\n')}
+</div>
+</details>`).join('\n');
 
   return `<aside class="sidebar" id="sidebar" aria-label="Conversations">
 <div class="sidebar-head">
@@ -213,7 +234,7 @@ function sidebar({ config, posts }, view) {
 <button class="icon-btn sidebar-close" type="button" data-action="close-sidebar" aria-label="Close menu">${icons.close}</button>
 </div>
 <a class="new-chat" href="/">${icons.plus}<span>New conversation</span></a>
-<div class="sidebar-label">Waypoints <span>${posts.length}</span></div>
+<div class="sidebar-label">Threads <span>${groups.length} topics · ${posts.length} posts</span></div>
 <nav class="conv-list">
 ${items}
 </nav>
@@ -260,7 +281,7 @@ ${suggestions}
 
 function postView({ config, posts }, post) {
   const i = posts.indexOf(post);
-  const others = [posts[i + 1], posts[i - 1], ...posts.filter((p) => p !== post)]
+  const others = [...posts.filter((p) => p.topic === post.topic), posts[i + 1], posts[i - 1], ...posts]
     .filter(Boolean).filter((p, j, arr) => arr.indexOf(p) === j && p !== post).slice(0, 3);
 
   return `<div class="thread">
@@ -269,7 +290,7 @@ function postView({ config, posts }, post) {
 <header class="msg-head">
 <img src="${esc(config.avatar)}" alt="" width="28" height="28">
 <span class="msg-author">${esc(config.author)}</span>
-<span class="msg-meta">WP ${waypoint(posts.length - i)} · <time datetime="${post.date}">${esc(formatDate(post.date, config.lang))}</time> · ${post.minutes} min</span>
+<span class="msg-meta">${esc(post.topic)} · WP ${waypoint(posts.length - i)} · <time datetime="${post.date}">${esc(formatDate(post.date, config.lang))}</time> · ${post.minutes} min</span>
 </header>
 <h1 class="sr-only">${esc(post.title)}</h1>
 <div class="prose">

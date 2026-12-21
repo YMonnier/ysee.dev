@@ -2,6 +2,7 @@
 title: AperoTech, introduction to augmented reality
 prompt: What was your AperoTech talk about?
 summary: An introductory talk on augmented reality on iOS, given at AperoTech in November 2018.
+topic: Talks
 date: 2018-11-07
 tags: [talk, augmented reality, iOS]
 ---

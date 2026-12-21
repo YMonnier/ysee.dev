@@ -2,6 +2,7 @@
 title: How this site is built
 prompt: How is this site built?
 summary: Markdown, a Node script of about 300 lines, and a folder of static files to copy to a server.
+topic: ysee.dev
 date: 2026-12-20
 tags: [meta, web]
 ---
@@ -17,12 +18,15 @@ An article is a file in `posts/`. The header holds the question shown in the bub
 title: How this site is built
 prompt: How is this site built?
 summary: One sentence for the home page and the RSS feed.
+topic: ysee.dev
 date: 2026-12-20
 tags: [meta, web]
 ---
 
 The answer, in Markdown.
 ```
+
+Articles with the same `topic` are grouped into one thread in the sidebar, one thread per project.
 
 `npm run new -- "My title"` creates this skeleton as a draft. Drafts show up with `npm run dev`, never in the final build.
 

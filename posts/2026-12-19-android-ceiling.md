@@ -2,6 +2,7 @@
 title: android-ceiling
 prompt: Why did you build android-ceiling?
 summary: An open database of Android devices and their latest supported version, to know who gets stuck when you raise minSdk.
+topic: android-ceiling
 date: 2026-12-19
 tags: [android, open source]
 ---

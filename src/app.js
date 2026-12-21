@@ -24,6 +24,19 @@
   const closeSidebar = () => body.classList.remove('sidebar-open');
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSidebar(); });
 
+  // ---------------------------------------------------------------- Threads
+  // Remember which topic threads are collapsed; the current one always stays open.
+  const closedKey = 'closed-topics';
+  const closed = new Set(JSON.parse(localStorage.getItem(closedKey) || '[]'));
+  for (const topic of document.querySelectorAll('details.topic')) {
+    if (closed.has(topic.dataset.topic) && !topic.querySelector('.conv.active')) topic.open = false;
+    topic.addEventListener('toggle', () => {
+      if (topic.open) closed.delete(topic.dataset.topic);
+      else closed.add(topic.dataset.topic);
+      localStorage.setItem(closedKey, JSON.stringify([...closed]));
+    });
+  }
+
   // ---------------------------------------------------------------- Actions
   document.addEventListener('click', async (e) => {
     const action = e.target.closest('[data-action]')?.dataset.action;
@@ -129,8 +142,12 @@
       for (const conv of document.querySelectorAll('.conv')) {
         const active = new URL(conv.href).pathname === url.pathname;
         conv.classList.toggle('active', active);
-        if (active) conv.setAttribute('aria-current', 'page');
-        else conv.removeAttribute('aria-current');
+        if (active) {
+          conv.setAttribute('aria-current', 'page');
+          conv.closest('details').open = true;
+        } else {
+          conv.removeAttribute('aria-current');
+        }
       }
       if (push) history.pushState(null, '', url.pathname);
       window.scrollTo(0, 0);
