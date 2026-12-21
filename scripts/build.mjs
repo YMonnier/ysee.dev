@@ -131,8 +131,18 @@ const icons = {
   rss: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8"/><circle cx="6" cy="18" r="1"/></svg>',
 };
 
-// The logo: a French hiking trail blaze (GR marking, white over red).
-const blaze = '<span class="blaze" aria-hidden="true"><i></i><i></i></span>';
+// The logo: a sun setting behind a mountain, vintage park badge style.
+const logo = '<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" class="c-sky"/><circle cx="20" cy="15" r="7" class="c-sun"/><rect x="12" y="15" width="16" height="1.5" class="c-sky"/><rect x="12" y="18" width="16" height="2" class="c-sky"/><path d="M0 32V23l9-9 7 7 5-4 11 9v6z" class="c-m1"/><path d="M0 32v-4l7-4 6 4 6-3 13 5v2z" class="c-m2"/></svg>';
+
+// The home poster: striped sunset over two mountain ranges.
+const posterArt = `<svg class="poster-art" viewBox="0 0 640 260" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<circle cx="490" cy="185" r="92" class="c-sun"/>
+${[[176, 5], [194, 7], [212, 9], [230, 11]].map(([y, h]) => `<rect x="390" y="${y}" width="200" height="${h}" class="c-sky"/>`).join('')}
+<g transform="translate(0 95) scale(1 0.635)">
+<path d="M0 260V190l80-50 70 35 90-75 90 70 70-40 80 55 80-65 80 50v90z" class="c-m1"/>
+<path d="M0 260v-40l100-40 90 35 100-55 90 55 90-25 90 35 80-30v65z" class="c-m2"/>
+</g>
+</svg>`;
 const waypoint = (n) => String(n).padStart(2, '0');
 
 function page(ctx, view) {
@@ -157,12 +167,13 @@ ${view.kind === 'notFound' ? '<meta name="robots" content="noindex">' : `<link r
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(canonical)}">
 <meta property="og:image" content="${esc(config.url + config.avatar)}">
-<meta name="theme-color" content="#f2efe6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4e8cd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f1611" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="${esc(config.title)}" href="/feed.xml">
 <script>try{var t=localStorage.getItem('theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="preload" href="/fonts/fraunces-soft-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${assets['styles.css']}">
 <script defer src="${assets['app.js']}"></script>
 ${dev ? '<script>new EventSource("/__reload").onmessage=()=>location.reload()</script>' : ''}
@@ -198,7 +209,7 @@ function sidebar({ config, posts }, view) {
 
   return `<aside class="sidebar" id="sidebar" aria-label="Conversations">
 <div class="sidebar-head">
-<a class="brand" href="/">${blaze}<span>${esc(config.title)}</span></a>
+<a class="brand" href="/">${logo}<span>${esc(config.title)}</span></a>
 <button class="icon-btn sidebar-close" type="button" data-action="close-sidebar" aria-label="Close menu">${icons.close}</button>
 </div>
 <a class="new-chat" href="/">${icons.plus}<span>New conversation</span></a>
@@ -228,11 +239,16 @@ function composer(config, { autofocus = false } = {}) {
 function home({ config, posts }) {
   const suggestions = posts.slice(0, 4).map((p) => `<a class="chip" href="${p.url}">${esc(p.prompt)}</a>`).join('\n');
   return `<section class="home">
+<div class="poster">
+${posterArt}
+<div class="poster-text">
 <div class="home-id">
-<img class="home-avatar" src="${esc(config.avatar)}" alt="${esc(config.author)}" width="64" height="64">
+<img class="home-avatar" src="${esc(config.avatar)}" alt="${esc(config.author)}" width="56" height="56">
 <p class="eyebrow">${esc(config.eyebrow)}</p>
 </div>
 <h1 class="greeting">${esc(config.greeting)}</h1>
+</div>
+</div>
 <p class="intro">${esc(config.intro)}</p>
 ${composer(config, { autofocus: true })}
 <div class="suggestions">
