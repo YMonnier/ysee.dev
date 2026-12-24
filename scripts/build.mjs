@@ -24,6 +24,11 @@ export async function build({ dev = false } = {}) {
     await fs.writeFile(path.join(DIST, file), content);
     assets[file] = `/${file}?v=${crypto.createHash('sha1').update(content).digest('hex').slice(0, 8)}`;
   }
+  // Same for the icons, so browsers drop a cached favicon when it changes.
+  for (const file of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png']) {
+    const content = await fs.readFile(path.join(ROOT, 'public', file));
+    assets[file] = `/${file}?v=${crypto.createHash('sha1').update(content).digest('hex').slice(0, 8)}`;
+  }
 
   const ctx = { config, posts, assets, dev };
 
@@ -179,8 +184,9 @@ ${view.kind === 'notFound' ? '<meta name="robots" content="noindex">' : `<link r
 <meta property="og:image" content="${esc(config.url + config.avatar)}">
 <meta name="theme-color" content="#f4e8cd" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1f1611" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="/favicon.ico">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="${assets['favicon.ico']}" sizes="48x48">
+<link rel="icon" href="${assets['favicon.svg']}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${assets['apple-touch-icon.png']}">
 <link rel="alternate" type="application/rss+xml" title="${esc(config.title)}" href="/feed.xml">
 <script>try{var t=localStorage.getItem('theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <link rel="preload" href="/fonts/fraunces-soft-latin.woff2" as="font" type="font/woff2" crossorigin>
