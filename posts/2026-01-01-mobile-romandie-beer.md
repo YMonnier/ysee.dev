@@ -3,11 +3,11 @@ title: Mobile Romandie Beer
 prompt: What is Mobile Romandie Beer, and what do you do there?
 summary: The monthly mobile meetup in Lausanne that I have joined since January 2024, and that I help organize since 2026.
 topic: Community
-date: 2026-12-24
+date: 2026-01-01
 tags: [meetup, community, iOS, Android, Lausanne]
 ---
 
-**[Mobile Romandie Beer](https://www.meetup.com/fr-FR/mobile-romandie-beer/)** (MRB) is a meetup for people who build mobile apps in Romandie (Switzerland): developers, designers, product people and people from startups. Once a month, we meet around Lausanne for a beer. We talk about what is new in iOS and Android, UX and UI trends, and good ways to build apps. It is informal, and everything is in English, so you do not need to speak French to join.
+**[Mobile Romandie Beer](https://www.meetup.com/fr-FR/mobile-romandie-beer/)** (MRB) is a meetup for people who build mobile apps in Romandie (Switzerland): developers, designers, product people and people from startups. Once a month, we meet around Lausanne for a beer. We talk about what is new in iOS and Android, UX and UI trends, and good ways to build apps. It is informal. People speak both French and English, but mostly French.
 
 ## How I joined
 
