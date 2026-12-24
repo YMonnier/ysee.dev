@@ -64,6 +64,12 @@ site.config.json         site settings
 
 ## Deploying
 
+### GitHub Pages (current setup)
+
+Every push to `main` runs `.github/workflows/pages.yml`: it checks the writing rules, builds the site and deploys `dist/` to GitHub Pages. The custom domain comes from `public/CNAME` (`ysee.dev`).
+
+### Your own server
+
 `dist/` is a folder of static files, so any web server works.
 
 ```sh
