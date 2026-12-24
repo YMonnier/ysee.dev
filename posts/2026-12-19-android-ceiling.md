@@ -1,19 +1,19 @@
 ---
 title: android-ceiling
 prompt: Why did you build android-ceiling?
-summary: An open database of Android devices and their latest supported version, to know who gets stuck when you raise minSdk.
+summary: An open database of Android devices and the last version they support, to know which users get stuck when you raise minSdk.
 topic: android-ceiling
 date: 2026-12-19
 tags: [android, open source]
 ---
 
-Because before raising an app's `minSdk`, the question isn't just "how many users are on Android 11?". It's mostly: **how many of them can update**, and how many are stuck because the manufacturer stopped supporting their phone.
+Before you raise the `minSdk` of an app, the question is not only "how many users are on Android 11?". The real question is: **how many of them can update**, and how many cannot, because the manufacturer stopped supporting their phone.
 
-Analytics tools give you the model (`Build.MODEL`, for example `SM-G991B`) and the Android version. What's missing is the link between the two: the last major version the device will ever get. That's what I call its **ceiling**.
+Analytics tools give you the model (`Build.MODEL`, for example `SM-G991B`) and the Android version. But they do not tell you the link between the two: the last major version the device will ever get. I call it the **ceiling** of the device.
 
-## How it's organized
+## How the data is organized
 
-One YAML file per device, in `data/devices/<manufacturer>/<slug>.yaml`:
+There is one YAML file for each device, in `data/devices/<manufacturer>/<slug>.yaml`:
 
 ```yaml
 manufacturer: Samsung
@@ -29,19 +29,19 @@ sources:
     checked: 2026-12-19
 ```
 
-The main rule: **every value has a source**. If we don't know, we leave it empty. We never guess.
+The most important rule: **every value has a source**. If we do not know a value, we leave it empty. We never guess.
 
-The `max_os_status` field says how much you can trust `max_os`:
+The `max_os_status` field tells you how much you can trust `max_os`:
 
 | Status | Meaning |
 | --- | --- |
-| `final` | Updates are over. |
-| `promised` | The manufacturer committed to it but hasn't shipped it yet. |
-| `unknown` | It's the latest version known so far: the device gets **at least** this one. |
+| `final` | There will be no more updates. |
+| `promised` | The manufacturer promised this version, but it is not available yet. |
+| `unknown` | This is the latest version we know about. The device gets **at least** this one. |
 
 ## The impact report
 
-Export your users per model and version (Firebase, Play Console, Mixpanel…) as CSV, then:
+Export your users by model and version as a CSV file (from Firebase, Play Console, Mixpanel or another tool). Then run:
 
 ```sh
 npm run report -- export.csv --drop 11
@@ -57,10 +57,10 @@ Affected (Android <= 11)              127   23.22%
   ⚪ unknown device                      7    1.28%
 ```
 
-Everything runs locally: your data never leaves your machine. A device marked `unknown` is never counted as "stuck", only as "unknown".
+Everything runs on your computer, so your data never leaves it. A device marked `unknown` is never counted as "stuck". It is only counted as "unknown".
 
 ## Where to find it
 
-- The repository: [github.com/YMonnier/android-ceiling](https://github.com/YMonnier/android-ceiling). Contributions are welcome, one PR per device is enough.
-- The website, with device search and an in-browser report: [ymonnier.github.io/android-ceiling](https://ymonnier.github.io/android-ceiling/).
-- The raw data: `devices.json` and `models.json`, published on every push to `main`.
+- The code: [github.com/YMonnier/android-ceiling](https://github.com/YMonnier/android-ceiling). Contributions are welcome. One pull request for one device is enough.
+- The website, where you can search for a device and create the report in your browser: [ymonnier.github.io/android-ceiling](https://ymonnier.github.io/android-ceiling/).
+- The raw data: `devices.json` and `models.json`, published each time a change is pushed to `main`.

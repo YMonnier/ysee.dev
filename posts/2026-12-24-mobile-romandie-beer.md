@@ -1,39 +1,39 @@
 ---
 title: Mobile Romandie Beer
 prompt: What is Mobile Romandie Beer, and what do you do there?
-summary: The monthly mobile meetup in Lausanne I've attended since January 2024, and co-organize since 2026.
+summary: The monthly mobile meetup in Lausanne that I have joined since January 2024, and that I help organize since 2026.
 topic: Community
 date: 2026-12-24
 tags: [meetup, community, iOS, Android, Lausanne]
 ---
 
-**[Mobile Romandie Beer](https://www.meetup.com/fr-FR/mobile-romandie-beer/)** (MRB for short) is a meetup for people who build mobile apps in Romandie (Switzerland): developers, designers, product people and startup folks. Once a month, we get together around Lausanne for a beer and talk about what's new in iOS and Android, UX/UI trends and good engineering practices. It's informal, and everything happens in English, so you don't need to speak French to join.
+**[Mobile Romandie Beer](https://www.meetup.com/fr-FR/mobile-romandie-beer/)** (MRB) is a meetup for people who build mobile apps in Romandie (Switzerland): developers, designers, product people and people from startups. Once a month, we meet around Lausanne for a beer. We talk about what is new in iOS and Android, UX and UI trends, and good ways to build apps. It is informal, and everything is in English, so you do not need to speak French to join.
 
-## How I got involved
+## How I joined
 
-I came to my first MRB in **January 2024**, and I've kept coming back since. I don't get that kind of conversation anywhere else: people from different companies comparing how they ship, test and maintain their apps, sharing what worked and what didn't.
+I went to my first MRB in **January 2024**, and I have come back many times since then. I do not find this kind of conversation anywhere else. People from different companies compare how they build, test and maintain their apps, and they share what worked and what did not.
 
-## Co-organizing
+## Helping to organize
 
-Since **2026**, I've been one of the **co-organizers** of the meetup. Along the way, I brought **Swissquote** on board as a sponsor.
+Since **2026**, I am one of the **organizers** of the meetup. I also brought **Swissquote** in as a new sponsor.
 
-That means the meetups now rotate between four hosts:
+Now the meetups move between four hosts:
 
 - **QoQa**
 - **Audemars Piguet**
 - **Liip**
 - **Swissquote**
 
-Each host opens its doors for the evening, and seeing a different office every time is part of the fun. Thanks to all four for making it possible.
+Each host welcomes us in its office for the evening, and I like to discover a new place each time. Thank you to all four of them for making this possible.
 
-## Format
+## A typical evening
 
 An evening usually looks like this:
 
-- a talk, sometimes two, on a mobile topic (recent ones covered bringing your own LLM to Apple Intelligence, the Cyber Resilience Act for mobile apps, and what it means to be an iOS developer today);
-- then drinks and long conversations;
-- and once in a while, a purely social edition. Yes, there was a fondue.
+- one or two talks about a mobile topic. Recent talks were about using your own LLM with Apple Intelligence, the Cyber Resilience Act for mobile apps, and what it means to be an iOS developer today.
+- then drinks and long conversations
+- and sometimes, an evening only for fun. Yes, there was a fondue.
 
-## Come along
+## Come and join us
 
-If you work on mobile apps around Lausanne, or are just curious, join the group on [Meetup](https://www.meetup.com/fr-FR/mobile-romandie-beer/) and come to the next one. And if you'd like to give a talk, get in touch: we're always looking for speakers.
+If you work on mobile apps near Lausanne, or if you are just curious, join the group on [Meetup](https://www.meetup.com/fr-FR/mobile-romandie-beer/) and come to the next event. And if you want to give a talk, contact us: we are always looking for speakers.

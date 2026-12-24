@@ -1,11 +1,11 @@
-// npm run new -- "Titre de l'article"
+// npm run new -- "Article title"
 // Creates posts/YYYY-MM-DD-<slug>.md as a draft.
 import fs from 'node:fs';
 import path from 'node:path';
 
 const title = process.argv.slice(2).join(' ').trim();
 if (!title) {
-  console.error('Usage: npm run new -- "Titre de l\'article"');
+  console.error('Usage: npm run new -- "Article title"');
   process.exit(1);
 }
 

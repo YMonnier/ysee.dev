@@ -1,19 +1,19 @@
 ---
 title: AperoTech, introduction to augmented reality
 prompt: What was your AperoTech talk about?
-summary: An introductory talk on augmented reality on iOS, given at AperoTech in November 2018.
+summary: A talk for beginners about augmented reality on iOS, given at AperoTech in November 2018.
 topic: Talks
 date: 2018-11-07
 tags: [talk, augmented reality, iOS]
 ---
 
-In November 2018, I gave a talk at **AperoTech** introducing augmented reality: what it is, and how a phone manages to place a virtual object in a real room.
+In November 2018, I gave a talk at **AperoTech** about augmented reality. I explained what it is, and how a phone can place a virtual object in a real room.
 
-The core idea fits in one concept: **VIO** (*visual-inertial odometry*). The phone combines two sources:
+The main idea is called **VIO** (*visual inertial odometry*). The phone uses two sources of information:
 
-- the **camera**, which tracks distinctive points of the image from one frame to the next;
-- the **inertial sensors** (accelerometer, gyroscope), which measure motion very quickly but drift over time.
+- the **camera**, which follows special points of the image from one frame to the next
+- the **motion sensors** (accelerometer, gyroscope), which measure movement very fast but become less precise over time
 
-Together, they let the phone continuously estimate its position in space. That's what ARKit uses on iOS.
+With both of them, the phone can always estimate where it is in space. This is what ARKit uses on iOS.
 
-The slides are [here](http://slides.com/ymonnier/introducing-augmented-reality).
+You can find the slides [here](http://slides.com/ymonnier/introducing-augmented-reality).

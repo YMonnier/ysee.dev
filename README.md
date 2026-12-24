@@ -1,65 +1,76 @@
 # ysee.dev
 
-Site perso statique où chaque article est une conversation : la question du lecteur dans une bulle, la réponse en dessous. Thème clair ou sombre, barre latérale des conversations, barre de recherche façon composer.
+A static personal site where every article is a conversation: the reader's question is shown in a chat bubble, and the answer is below it. Light and dark themes, a sidebar with the conversations grouped by topic, and a search bar that looks like a chat composer.
 
-## Démarrer
+## Getting started
 
 ```sh
 npm install
-npm run dev        # http://localhost:4321, rebuild et rechargement auto, brouillons visibles
-npm run build      # génère dist/
+npm run dev        # http://localhost:4321, rebuilds and reloads on change, drafts are visible
+npm run build      # generates dist/
 ```
 
-Node ≥ 20.11. Une seule dépendance : `marked`.
+Requires Node 20.11 or later. The only dependency is `marked`.
 
-## Écrire un article
+## Writing an article
 
 ```sh
-npm run new -- "Mon nouveau projet"
+npm run new -- "My new project"
 ```
 
-crée `posts/AAAA-MM-JJ-mon-nouveau-projet.md` en brouillon :
+This creates `posts/YYYY-MM-DD-my-new-project.md` as a draft:
 
 ```markdown
 ---
-title: Mon nouveau projet          # titre (barre latérale, onglet, RSS)
-prompt: C'est quoi ton projet ?    # la question affichée dans la bulle
-summary: Une phrase.               # accueil, recherche, partage
-topic: android-ceiling            # fil (groupe) dans la barre latérale ; "Misc" par défaut
+title: My new project              # title (sidebar, browser tab, RSS)
+prompt: What is your project?      # the question shown in the bubble
+summary: One sentence.             # home page, search, sharing
+topic: android-ceiling             # thread (group) in the sidebar, "Misc" by default
 date: 2026-12-20
 tags: [android, open source]
-draft: true                        # retirer pour publier
+draft: true                        # remove to publish
 ---
 
-La réponse, en Markdown (GFM : tableaux, code, etc.).
+The answer, in Markdown (GFM: tables, code, and so on).
 ```
 
-L'URL est `/posts/<slug>/`, le slug étant le nom du fichier sans la date (ou `slug:` dans l'en-tête).
-Les images vont dans `public/` (par exemple `public/images/x.jpg` → `![](/images/x.jpg)`).
+The URL is `/posts/<slug>/`, where the slug is the file name without the date (or `slug:` in the front matter).
+Images go in `public/` (for example `public/images/x.jpg` becomes `![](/images/x.jpg)`).
 
-Nom, textes d'accueil, liens et URL du site : `site.config.json`.
+The site name, home page texts, links and URL are in `site.config.json`.
+
+### Writing rules
+
+Articles use simple English: simple words, no contractions, no dashes or hyphens, no special characters. The full rules are in `.claude/skills/write-article/SKILL.md`, which Claude Code uses automatically when it writes or edits an article.
+
+```sh
+npm run check-style                       # check all articles
+npm run check-style -- posts/<file>.md    # check one article
+```
 
 ## Structure
 
 ```
-posts/              articles Markdown
-public/             copié tel quel (avatar, favicon, images)
-src/styles.css      thème et mise en page
-src/app.js          thème, navigation sans rechargement, recherche, copier
-scripts/build.mjs   générateur → dist/
-scripts/dev.mjs     serveur local
-site.config.json    réglages du site
+posts/                   Markdown articles
+public/                  copied as is (avatar, favicon, fonts, images)
+src/styles.css           theme and layout
+src/app.js               theme, navigation without reload, search, copy buttons
+scripts/build.mjs        generator, outputs dist/
+scripts/dev.mjs          local server with live reload
+scripts/new.mjs          creates a draft article
+scripts/check-style.mjs  checks the writing rules
+site.config.json         site settings
 ```
 
-## Déployer
+## Deploying
 
-`dist/` est un dossier de fichiers statiques : n'importe quel serveur web convient.
+`dist/` is a folder of static files, so any web server works.
 
 ```sh
-DEPLOY_TARGET=user@serveur:/var/www/ysee.dev/ npm run deploy   # build + rsync --delete
+DEPLOY_TARGET=user@server:/var/www/ysee.dev/ npm run deploy   # build + rsync --delete
 ```
 
-Exemple nginx :
+Example nginx configuration:
 
 ```nginx
 server {
@@ -69,9 +80,9 @@ server {
   location / { try_files $uri $uri/ =404; }
   error_page 404 /404.html;
 
-  # styles.css et app.js sont versionnés par hash (?v=...)
-  location ~* \.(css|js|jpg|png|ico|webp|svg)$ { expires 30d; }
+  # styles.css and app.js are versioned with a content hash (?v=...)
+  location ~* \.(css|js|jpg|png|ico|webp|svg|woff2)$ { expires 30d; }
 }
 ```
 
-Ça marche aussi sur GitHub Pages, Netlify ou Cloudflare Pages : commande `npm run build`, dossier `dist`.
+It also works on GitHub Pages, Netlify or Cloudflare Pages: build command `npm run build`, output folder `dist`.
