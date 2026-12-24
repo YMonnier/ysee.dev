@@ -253,7 +253,9 @@ ${g.items.map(conv).join('\n')}
 ${items}
 </nav>
 <div class="sidebar-foot">
-${config.links.map((l) => `<a href="${esc(l.url)}" rel="me noopener" target="_blank">${esc(l.label)}</a>`).join('\n')}
+${config.links.map((l) => l.url.startsWith('mailto:')
+  ? `<a href="${esc(l.url)}">${esc(l.label)}</a>`
+  : `<a href="${esc(l.url)}" rel="me noopener" target="_blank">${esc(l.label)}</a>`).join('\n')}
 <a href="/feed.xml" aria-label="RSS feed">${icons.rss}RSS</a>
 </div>
 </aside>`;
