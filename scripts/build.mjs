@@ -80,7 +80,15 @@ async function loadPosts({ includeDrafts }) {
       html: marked.parse(body, { gfm: true }),
     });
   }
-  return posts.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+  posts.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+
+  // Each topic thread has its own counter: its oldest post is 01.
+  const counters = new Map();
+  for (const post of [...posts].reverse()) {
+    counters.set(post.topic, (counters.get(post.topic) || 0) + 1);
+    post.number = counters.get(post.topic);
+  }
+  return posts;
 }
 
 // Small front matter parser: `key: value`, `key: [a, b]`, quoted strings, true/false.
@@ -216,7 +224,7 @@ const topicId = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace
 
 function sidebar({ config, posts }, view) {
   const conv = (p) => `<a class="conv${view.post?.slug === p.slug ? ' active' : ''}" href="${p.url}"${view.post?.slug === p.slug ? ' aria-current="page"' : ''}>
-<span class="conv-num">${waypoint(posts.length - posts.indexOf(p))}</span>
+<span class="conv-num">${waypoint(p.number)}</span>
 <span class="conv-title">${esc(p.title)}</span>${p.draft ? '<span class="badge">draft</span>' : ''}
 <span class="conv-date">${esc(formatDate(p.date, config.lang, { month: 'short', year: 'numeric' }))}</span>
 </a>`;
@@ -290,7 +298,7 @@ function postView({ config, posts }, post) {
 <header class="msg-head">
 <img src="${esc(config.avatar)}" alt="" width="28" height="28">
 <span class="msg-author">${esc(config.author)}</span>
-<span class="msg-meta">${esc(post.topic)} · WP ${waypoint(posts.length - i)} · <time datetime="${post.date}">${esc(formatDate(post.date, config.lang))}</time> · ${post.minutes} min</span>
+<span class="msg-meta">${esc(post.topic)} · WP ${waypoint(post.number)} · <time datetime="${post.date}">${esc(formatDate(post.date, config.lang))}</time> · ${post.minutes} min</span>
 </header>
 <h1 class="sr-only">${esc(post.title)}</h1>
 <div class="prose">
@@ -352,6 +360,6 @@ ${urls.map((u) => `<url><loc>${esc(config.url + u.loc)}</loc>${u.lastmod ? `<las
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const count = await build();
+  const count = await build({ dev: process.argv.includes('--dev') });
   console.log(`Built ${count} post(s) into dist/`);
 }

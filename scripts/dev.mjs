@@ -3,7 +3,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { build } from './build.mjs';
+import { execFile } from 'node:child_process';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -17,14 +17,25 @@ const TYPES = {
 
 const clients = new Set();
 
-async function rebuild() {
-  try {
-    const count = await build({ dev: true });
-    console.log(`[${new Date().toLocaleTimeString()}] built ${count} post(s)`);
-    for (const res of clients) res.write('data: reload\n\n');
-  } catch (err) {
-    console.error(err.message);
-  }
+// Each build runs in a fresh process so edits to build.mjs are picked up too.
+// Builds never overlap: a change during a build queues one more build.
+let building = false;
+let pending = false;
+function rebuild() {
+  if (building) { pending = true; return Promise.resolve(); }
+  building = true;
+  return new Promise((resolve) => {
+    execFile(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs'), '--dev'], (err, stdout, stderr) => {
+      if (err) console.error(stderr || err.message);
+      else {
+        console.log(`[${new Date().toLocaleTimeString()}] ${stdout.trim()}`);
+        for (const res of clients) res.write('data: reload\n\n');
+      }
+      building = false;
+      if (pending) { pending = false; rebuild(); }
+      resolve();
+    });
+  });
 }
 
 await rebuild();
